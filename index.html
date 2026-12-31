@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Appointment Booking</title>
+<style>
+body { margin: 0; color: #192824; background: #eff3ef; font: 1rem/1.5 system-ui, sans-serif; }
+main { margin: 8vh auto; max-width: 28rem; padding: 2rem; background: white; border: 1px solid #c8d5ce; border-radius: 1rem; }
+@media (max-width: 36rem) { main { margin: 1rem; } }
+h1 { margin: 0; }
+label { display: block; margin: 1rem 0; font-weight: 600; }
+input, select, button { display: block; box-sizing: border-box; width: 100%; padding: .6rem; font: inherit; }
+button { background: #214f3f; color: white; border: 0; border-radius: .3rem; cursor: pointer; }
+:focus-visible { outline: 3px solid #bc6300; outline-offset: 3px; }
+</style>
+<main>
+<h1>Appointment Booking</h1>
+<p>Choose a provider and reserve a time in your local time zone.</p>
+<form id="booking">
+<label>Provider
+<select name="provider"><option value="alex">Alex Morgan</option><option value="sam">Sam Lee</option></select>
+</label>
+<label>Your name<input name="customer" required maxlength="100" autocomplete="name"></label>
+<label>Start time<input name="starts_at" required type="datetime-local"></label>
+<button>Reserve appointment</button>
+</form>
+<p id="result" role="status"></p>
+</main>
+<script>
+const form = document.querySelector('#booking');
+const result = document.querySelector('#result');
+const button = form.querySelector('button');
+form.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  button.disabled = true;
+  result.textContent = 'Reserving…';
+  try {
+    const fields = Object.fromEntries(new FormData(form));
+    fields.starts_at = new Date(fields.starts_at).toISOString();
+    const response = await fetch('/api/bookings', {
+      method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(fields)
+    });
+    const body = await response.json();
+    result.textContent = response.ok ? 'Reservation confirmed. Reference: ' + body.id : body.error;
+  } catch {
+    result.textContent = 'Could not reserve the appointment. Please retry.';
+  } finally {
+    button.disabled = false;
+  }
+});
+</script>
+</html>
+
